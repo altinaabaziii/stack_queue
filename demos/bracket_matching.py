@@ -33,18 +33,23 @@ class BracketResult:
     message: str = "Kllapat janë të balancuara."
 
 
-def check_brackets(text, verbose=False):
+def check_brackets(text, verbose=False, on_step=None):
     """Kontrollon nëse kllapat në `text` janë të balancuara.
 
     Kur `verbose=True` shtyp çdo hap dhe përmbajtjen e Stack-ut.
+    `on_step(i, ch, action, stack)` thirret pas çdo push/pop; e përdor
+    ndërfaqja web për ta shfaqur algoritmin hap pas hapi.
     """
+    if verbose and on_step is None:
+        on_step = _trace
+
     stack = Stack()  # ruan çifte (kllapa, pozicioni)
 
     for i, ch in enumerate(text):
         if ch in OPENING:
             stack.push((ch, i))
-            if verbose:
-                _trace(i, ch, "push", stack)
+            if on_step:
+                on_step(i, ch, "push", stack)
 
         elif ch in CLOSING:
             if stack.is_empty():
@@ -53,8 +58,8 @@ def check_brackets(text, verbose=False):
                     f"Kllapa mbyllëse '{ch}' në pozicionin {i} nuk ka kllapë hapëse.",
                 )
             open_ch, open_pos = stack.pop()
-            if verbose:
-                _trace(i, ch, "pop ", stack)
+            if on_step:
+                on_step(i, ch, "pop", stack)
             expected = CLOSING[OPENING.index(open_ch)]
             if ch != expected:
                 return BracketResult(
@@ -75,7 +80,7 @@ def check_brackets(text, verbose=False):
 
 def _trace(i, ch, action, stack):
     contents = " ".join(c for c, _ in stack) or "(bosh)"
-    print(f"  [{i:>2}] '{ch}'  {action}  ->  stack (maja majtas): {contents}")
+    print(f"  [{i:>2}] '{ch}'  {action:<4}  ->  stack (maja majtas): {contents}")
 
 
 def show_result(text, result):
