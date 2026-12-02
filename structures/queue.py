@@ -1,4 +1,4 @@
-"""Queue (Radha): strukturë FIFO (First In, First Out).
+"""Queue: strukturë FIFO (First In, First Out).
 
 Përgjegjëse: Blenda Abazi
 
@@ -23,11 +23,11 @@ from structures.node import Node
 
 
 class EmptyQueueError(Exception):
-    """Ngritet kur kërkohet pop ose peek nga një radhë e zbrazët."""
+    """Ngritet kur kërkohet pop ose peek nga një Queue e zbrazët."""
 
 
 class Queue:
-    """Radhë e implementuar me listë të lidhur, pa koleksione të gatshme."""
+    """Queue e implementuar me listë të lidhur, pa koleksione të gatshme."""
 
     def __init__(self, items=None):
         self._head = None   # nyja e parë (del e para)
@@ -38,10 +38,10 @@ class Queue:
                 self.push(item)
 
     def push(self, value):
-        """Shton `value` në fund të radhës. O(1)"""
+        """Shton `value` në fund të Queue-së. O(1)"""
         node = Node(value)
         if self._tail is None:
-            # radha ishte bosh: nyja e re është njëkohësisht e para dhe e fundit
+            # Queue-ja ishte bosh: nyja e re është njëkohësisht e para dhe e fundit
             self._head = node
         else:
             # nyja e fundit e vjetër tani tregon te nyja e re
@@ -50,16 +50,16 @@ class Queue:
         self._size += 1
 
     def pop(self):
-        """Heq dhe kthen elementin në fillim të radhës. O(1)
+        """Heq dhe kthen elementin në fillim të Queue-së. O(1)
 
-        Ngre EmptyQueueError nëse radha është e zbrazët.
+        Ngre EmptyQueueError nëse Queue-ja është e zbrazët.
         """
         if self.is_empty():
-            raise EmptyQueueError("pop nga radhë e zbrazët")
+            raise EmptyQueueError("pop nga Queue e zbrazët")
         node = self._head
         self._head = node.next
         if self._head is None:
-            # radha u zbraz: edhe _tail duhet të mos tregojë më te nyja e hequr
+            # Queue-ja u zbraz: edhe _tail duhet të mos tregojë më te nyja e hequr
             self._tail = None
         self._size -= 1
         return node.value
@@ -67,17 +67,17 @@ class Queue:
     def peek(self):
         """Kthen elementin në fillim pa e hequr. O(1)
 
-        Ngre EmptyQueueError nëse radha është e zbrazët.
+        Ngre EmptyQueueError nëse Queue-ja është e zbrazët.
         """
         if self.is_empty():
-            raise EmptyQueueError("peek në radhë të zbrazët")
+            raise EmptyQueueError("peek në Queue të zbrazët")
         return self._head.value
 
     def is_empty(self):
-        """Kthen True nëse radha nuk ka elemente. O(1)"""
+        """Kthen True nëse Queue-ja nuk ka elemente. O(1)"""
         return self._head is None
 
-    # Emrat klasikë të veprimeve të radhës (sinonime të push/pop)
+    # Emrat klasikë të veprimeve të Queue-së (sinonime të push/pop)
     enqueue = push
     dequeue = pop
 
@@ -88,7 +88,7 @@ class Queue:
         """Iteron nga fillimi drejt fundit, në rendin që do të dilnin me pop.
 
         Përdor `yield`, kështu që elementet kthehen një nga një pa krijuar
-        kopje të radhës, dhe radha nuk ndryshon.
+        kopje të Queue-së, dhe Queue-ja nuk ndryshon.
         """
         current = self._head
         while current is not None:

@@ -37,7 +37,7 @@ class TestQueue(unittest.TestCase):
     def test_iter_goes_head_to_tail(self):
         q = Queue(["a", "b", "c"])
         self.assertEqual(list(q), ["a", "b", "c"])
-        self.assertEqual(len(q), 3)  # iterimi nuk e ndryshon radhën
+        self.assertEqual(len(q), 3)  # iterimi nuk e ndryshon Queue-në
 
     def test_tail_reset_when_emptied(self):
         q = Queue([1])
