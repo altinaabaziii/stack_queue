@@ -56,12 +56,18 @@ class FinishedTask:
         return self.finish_time - self.burst
 
 
-def round_robin(tasks, quantum, verbose=False):
+def round_robin(tasks, quantum, verbose=False, on_step=None):
     """Simulon Round-Robin dhe kthen detyrat në rendin që përfunduan.
 
     `tasks` është një varg çiftesh (emri, koha). Kthen listë me FinishedTask.
     Kur `verbose=True` shtyp çdo hap dhe përmbajtjen e Queue-së.
+    `on_step(start, end, task, queue)` thirret pas çdo quantum-i (detyra ka
+    punuar nga `start` deri `end`; nëse s'ka mbaruar, është kthyer tashmë në
+    fund të `queue`); e përdor ndërfaqja web për ta shfaqur hap pas hapi.
     """
+    if verbose and on_step is None:
+        on_step = _trace
+
     if quantum <= 0:
         raise ValueError("quantum duhet të jetë numër pozitiv")
 
@@ -85,16 +91,22 @@ def round_robin(tasks, quantum, verbose=False):
 
         if task.remaining > 0:
             queue.push(task)  # s'ka mbaruar: kthehet në fund të Queue-së
-            status = f"mbeten {task.remaining}, kthehet në fund"
         else:
             finished.append(FinishedTask(task.name, task.burst, clock))
-            status = "MBAROI"
 
-        if verbose:
-            print(f"  t={start:>2}..{clock:<2}  {task.name} punon {run}  "
-                  f"({status})  ->  queue: {_queue_str(queue)}")
+        if on_step:
+            on_step(start, clock, task, queue)
 
     return finished
+
+
+def _trace(start, end, task, queue):
+    if task.remaining > 0:
+        status = f"mbeten {task.remaining}, kthehet në fund"
+    else:
+        status = "MBAROI"
+    print(f"  t={start:>2}..{end:<2}  {task.name} punon {end - start}  "
+          f"({status})  ->  queue: {_queue_str(queue)}")
 
 
 def _queue_str(queue):

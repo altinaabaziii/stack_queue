@@ -22,6 +22,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from web import stack_api
+from web import queue_api
 
 # Blenda: këtu shto `from web import queue_api` dhe më poshtë `ROUTES.update(queue_api.ROUTES)`.
 
@@ -29,6 +30,7 @@ STATIC_DIR = (Path(__file__).parent / "static").resolve()
 
 ROUTES = {}
 ROUTES.update(stack_api.ROUTES)
+ROUTES.update(queue_api.ROUTES)
 
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8",
