@@ -328,3 +328,147 @@ pre.code {
   .hero h1 { font-size: 1.6rem; }
   .top-label { right: auto; left: 4px; top: -18px; transform: none; }
 }
+
+/* Queue */
+
+/* Ngjyrat e detyrave në Round-Robin (një për secilën detyrë) */
+.t-0 { --t: var(--pair-1); }
+.t-1 { --t: var(--pair-2); }
+.t-2 { --t: var(--pair-3); }
+.t-3 { --t: var(--pair-4); }
+.t-4 { --t: var(--ok); }
+.t-5 { --t: var(--warn); }
+
+/* Queue horizontale: head majtas, tail djathtas */
+.q-viz { padding: 18px 0 8px; }
+.q-ends { display: flex; justify-content: space-between; color: var(--muted); font: .82rem var(--mono); margin-bottom: 8px; }
+.q-ends b { color: var(--accent); }
+.q-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  row-gap: 34px;
+  align-items: center;
+  min-height: 74px;
+  padding: 28px 10px;
+  border-top: 3px solid var(--border);
+  border-bottom: 3px solid var(--border);
+}
+.q-row .empty-msg { flex: 1; }
+.q-cell {
+  position: relative;
+  min-width: 56px;
+  padding: 10px 12px;
+  text-align: center;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font: 600 1rem var(--mono);
+  overflow-wrap: anywhere;
+}
+.q-cell[class*="t-"] { border-color: var(--t); border-left-width: 5px; }
+.q-cell.head, .q-cell.tail { background: var(--accent-soft); border-color: var(--accent); }
+.q-cell[class*="t-"].head, .q-cell[class*="t-"].tail { border-color: var(--t); }
+.q-tag {
+  position: absolute;
+  top: -20px;
+  font: 700 .72rem var(--mono);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.q-tag.head-tag { left: 4px; }
+.q-tag.tail-tag { right: 4px; }
+.q-cell.head.tail .tail-tag { top: auto; bottom: -20px; }
+.q-row.small { min-height: 64px; margin-bottom: 4px; }
+.q-row.small .q-cell { min-width: 0; padding: 8px 10px; font-size: .9rem; }
+
+.q-cell.q-enter { animation: q-in .35s ease-out; }
+.q-cell.q-leave { animation: q-out .3s ease-in forwards; }
+@keyframes q-in { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes q-out { to { transform: translateX(-60px) scale(.9); opacity: 0; } }
+
+/* Lista e lidhur me treguesin _tail poshtë nyjes së fundit */
+.q-node-wrap { display: inline-flex; flex-direction: column; align-items: center; }
+.q-tail-ptr { color: var(--accent); font-weight: 700; font-size: .75rem; margin-top: 2px; }
+.q-gap { width: 18px; }
+
+/* Fushat e Round-Robin */
+.q-label { color: var(--muted); font: .85rem var(--mono); }
+input.q-num {
+  width: 72px;
+  padding: 10px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+input.q-num:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* CPU dhe ora */
+.rr-top { display: flex; gap: 16px; align-items: stretch; margin-bottom: 8px; }
+.cpu {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  min-height: 70px;
+}
+.cpu-label { font: 700 .85rem var(--mono); color: var(--muted); }
+.cpu-task .q-cell { display: flex; flex-direction: column; gap: 2px; padding: 8px 16px; }
+.cpu-task .q-cell.done { background: var(--ok-soft); }
+.cpu-task .empty-msg { padding: 0; }
+.q-rem { font: 400 .75rem var(--mono); color: var(--muted); }
+.clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: .8rem;
+}
+.clock b { font: 700 1.6rem var(--mono); color: var(--text); }
+
+/* Diagrami Gantt */
+.gantt { display: flex; flex-direction: column; gap: 6px; padding: 4px 12px 8px 0; }
+.g-row { display: flex; align-items: center; gap: 10px; }
+.g-name { width: 44px; flex: 0 0 auto; text-align: right; font: 700 .9rem var(--mono); }
+.g-track { position: relative; flex: 1; height: 28px; background: var(--surface-2); border-radius: 6px; }
+.g-bar {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 5px;
+  background: var(--t);
+  color: var(--surface);
+  font: 600 .7rem/22px var(--mono);
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity .25s;
+}
+.g-bar.future { opacity: .12; color: transparent; }
+.g-bar.current { box-shadow: 0 0 0 2px var(--text); }
+.g-axis .g-track { background: transparent; height: 20px; }
+.g-tick { position: absolute; transform: translateX(-50%); font: .72rem var(--mono); color: var(--muted); }
+.g-now { position: absolute; top: -6px; width: 0; height: 0; transform: translateX(-6px);
+  border: 6px solid transparent; border-top-color: var(--accent); }
+
+/* Tabela e rezultatit */
+.rr-table { width: 100%; max-width: 560px; border-collapse: collapse; font: .92rem var(--mono); }
+.rr-table th, .rr-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+.rr-table th:first-child, .rr-table td:first-child { text-align: left; }
+.rr-table th { color: var(--muted); font: 600 .82rem var(--sans); }
+.rr-table tfoot td { font-weight: 700; border-bottom: none; }
+.rr-table td.hint { text-align: left; font-family: var(--sans); }
+.g-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; background: var(--t); }
+
+@media (max-width: 560px) {
+  .rr-top { flex-direction: column; }
+}
