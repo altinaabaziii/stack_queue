@@ -10,7 +10,6 @@
   <header class="topbar">
     <a class="brand" href="/">Stack <span>&amp;</span> Queue</a>
     <nav class="nav">
-      <a href="/">Ballina</a>
       <a href="/stack.html">Stack</a>
       <a href="/queue.html" class="active">Queue</a>
     </nav>
@@ -19,16 +18,6 @@
   <main class="page">
     <section class="hero">
       <h1>Queue: FIFO</h1>
-      <p>Elementi i parë që shtohet me <code>push</code> është i pari që del me <code>pop</code>.
-        Queue-ja jonë ruan elementet në nyje (<code>Node</code>) të lidhura, me dy tregues:
-        <code>_head</code> (nga del) dhe <code>_tail</code> (ku hyn).</p>
-      <div class="badges">
-        <span class="badge"><b>push</b> O(1)</span>
-        <span class="badge"><b>pop</b> O(1)</span>
-        <span class="badge"><b>peek</b> O(1)</span>
-        <span class="badge"><b>is_empty</b> O(1)</span>
-        <span class="badge"><b>__iter__</b> O(n)</span>
-      </div>
     </section>
 
     <div class="tabs" role="tablist">
@@ -42,7 +31,6 @@
         <div class="stack-gap">
           <div class="card">
             <h2>Veprimet</h2>
-            <p class="sub">Çdo buton thërret metodën përkatëse të klasës Python <code>Queue</code>.</p>
             <form id="push-form" class="row">
               <input id="push-value" type="text" maxlength="10" placeholder="Vlera, p.sh. A" autocomplete="off">
               <button class="btn primary" type="submit">push</button>
@@ -82,9 +70,6 @@
             </div>
             <h3>Në memorie: listë e lidhur</h3>
             <div id="linked" class="linked"></div>
-            <p class="hint">Çdo nyje mban <code>value</code> dhe <code>next</code>. <code>push</code> ndryshon vetëm
-              <code>_tail</code>, <code>pop</code> vetëm <code>_head</code>, prandaj të dyja janë O(1).
-              Pa <code>_tail</code>, push do të duhej ta kalonte gjithë listën: O(n).</p>
           </div>
 
           <div class="card">
@@ -100,9 +85,6 @@
     <section id="panel-rr" class="panel" hidden>
       <div class="card">
         <h2>Planifikimi Round-Robin me Queue</h2>
-        <p class="sub">Kështu e ndan sistemi operativ CPU-në: çdo detyrë merr me radhë një copë kohe (<b>quantum</b>).
-          Detyra merret nga head me <code>pop</code>; nëse s'mbaron, kthehet te tail me <code>push</code>.
-          Kush ka pritur më gjatë shërbehet i pari (FIFO), prandaj asnjë detyrë nuk mbetet pa CPU.</p>
         <form id="rr-form" class="row">
           <input id="rr-tasks" type="text" maxlength="80" placeholder="Detyrat, p.sh. A 5, B 3, C 1" autocomplete="off">
           <label class="q-label" for="rr-quantum">quantum</label>
@@ -129,7 +111,6 @@
               <span>tail ←</span>
             </div>
             <div id="rr-queue" class="q-row small"></div>
-            <p class="hint">Numri në kllapa është koha që i ka mbetur detyrës.</p>
           </div>
 
           <div class="card stack-gap">
@@ -153,13 +134,11 @@
 
         <div class="card" style="margin-top:20px">
           <h3>Diagrami Gantt</h3>
-          <p class="sub">Çdo shirit është një quantum: kur ka punuar secila detyrë në CPU.</p>
           <div id="rr-gantt" class="gantt"></div>
         </div>
 
         <div class="card" style="margin-top:20px">
           <h3>Rezultati</h3>
-          <p class="sub">Të gjitha detyrat vijnë në kohën 0, prandaj <b>priti = mbaroi − koha</b>.</p>
           <table class="rr-table">
             <thead><tr><th>Detyra</th><th>Koha</th><th>Mbaroi</th><th>Priti</th></tr></thead>
             <tbody id="rr-rows"></tbody>
@@ -168,8 +147,6 @@
         </div>
       </div>
     </section>
-
-    <p class="footer">Kodi: <code>structures/queue.py</code> · <code>demos/task_scheduler.py</code> · Blenda Abazi</p>
   </main>
 
   <script src="/js/api.js"></script>

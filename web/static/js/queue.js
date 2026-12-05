@@ -1,14 +1,3 @@
-// Faqja e Queue-së: operacionet interaktive dhe planifikimi Round-Robin.
-// Përgjegjëse: Blenda Abazi
-//
-// Asnjë logjikë e Queue-së nuk është këtu: çdo veprim i dërgohet serverit
-// Python (web/queue_api.py), dhe ky skedar vetëm e vizaton rezultatin.
-
-/* =====================================================================
-   1. OPERACIONET E QUEUE-SË
-   ===================================================================== */
-
-// Kodi i vërtetë nga structures/queue.py, që shfaqet pas çdo thirrjeje.
 const CODE = {
   push: {
     code: `def push(self, value):
@@ -24,7 +13,7 @@ const CODE = {
   pop: {
     code: `def pop(self):
     if self.is_empty():
-        raise EmptyQueueError("pop nga Queue e zbrazët")
+        raise EmptyQueueError("Queue-ja është bosh")
     node = self._head
     self._head = node.next
     if self._head is None:
@@ -36,7 +25,7 @@ const CODE = {
   peek: {
     code: `def peek(self):
     if self.is_empty():
-        raise EmptyQueueError("peek në Queue të zbrazët")
+        raise EmptyQueueError("Queue-ja është bosh")
     return self._head.value`,
     note: "Vetëm lexon vlerën te head (elementin që do të dilte i pari); Queue-ja nuk ndryshon. O(1).",
   },
@@ -61,7 +50,6 @@ const pushError = document.getElementById("push-error");
 
 let busy = false;
 
-// Vizaton qeliza horizontale: e para është head (majtas), e fundit tail (djathtas).
 function renderQueueCells(container, items, options = {}) {
   container.replaceChildren();
   if (items.length === 0) {
@@ -92,7 +80,6 @@ function renderQueue(items, effect) {
   renderLinked(items);
 }
 
-// _head → [A|next] → [B|next] → None, me _tail që tregon nyjen e fundit
 function renderLinked(items) {
   linked.replaceChildren(el("span", "ptr", "_head"), el("span", "arrow", "→"));
   items.forEach((value, i) => {
@@ -126,7 +113,6 @@ function addLog(call, result, isError) {
   while (logList.children.length > 40) logList.lastChild.remove();
 }
 
-// Animacioni i pop: head del nga e majta, pastaj rivizatohet Queue-ja.
 function animatePop() {
   const head = queueRow.querySelector(".q-cell.head");
   if (!head) return Promise.resolve();
@@ -183,10 +169,6 @@ document.getElementById("btn-fill").addEventListener("click", async () => {
   }
 });
 
-/* =====================================================================
-   2. PLANIFIKIMI ROUND-ROBIN
-   ===================================================================== */
-
 const EXAMPLES = [
   { tasks: "A 5, B 3, C 1, D 4", quantum: 2 },
   { tasks: "P1 6, P2 2, P3 4", quantum: 3 },
@@ -216,7 +198,6 @@ let timeline = [];
 let current = 0;
 let timer = null;
 
-// "A 5, B 3" -> [["A", 5], ["B", 3]]. Vetëm leximi i fushës; kontrollet e tjera i bën serveri.
 function parseTasks(textValue) {
   const tasks = [];
   for (const part of textValue.split(",")) {
@@ -229,7 +210,6 @@ function parseTasks(textValue) {
   return tasks;
 }
 
-// Nga hapat e serverit ndërtojmë një "film": fillimi, çdo quantum, fundi.
 function buildTimeline() {
   const steps = [{ kind: "start", clock: 0, queue: res.tasks.map(([n, b]) => [n, b]) }];
   res.steps.forEach((s, i) => steps.push({ kind: "run", clock: s.end, queue: s.queue, step: s, stepIndex: i }));
@@ -266,7 +246,6 @@ function formatAvg(value) {
 function renderStep() {
   const frame = timeline[current];
 
-  // CPU: detyra që sapo punoi në këtë hap
   rrCpu.replaceChildren();
   if (frame.kind === "run") {
     const s = frame.step;
@@ -278,7 +257,6 @@ function renderStep() {
   }
   rrClock.textContent = frame.clock;
 
-  // Queue-ja pas këtij hapi (nga serveri)
   renderQueueCells(rrQueue, frame.queue, {
     label: ([name, remaining]) => `${name} (${remaining})`,
     className: ([name]) => `t-${colorOf[name]}`,
@@ -298,7 +276,6 @@ function renderStep() {
   document.getElementById("rr-next").disabled = document.getElementById("rr-last").disabled = current === timeline.length - 1;
 }
 
-// Një rresht për çdo detyrë; çdo quantum është një shirit nga start në end.
 function renderGantt(frame) {
   const total = timeline[timeline.length - 1].clock || 1;
   const shownUpTo = frame.kind === "start" ? -1 : frame.kind === "end" ? res.steps.length - 1 : frame.stepIndex;
@@ -322,7 +299,6 @@ function renderGantt(frame) {
     rrGantt.append(row);
   }
 
-  // boshti i kohës: shenja në çdo "every" njësi, që të mos mbushet
   const axis = el("div", "g-row g-axis");
   axis.append(el("span", "g-name", ""));
   const track = el("div", "g-track");
@@ -346,7 +322,6 @@ function renderGantt(frame) {
   rrGantt.append(axis);
 }
 
-// Rreshtat shfaqen sapo detyra mbaron; mesatarja vetëm në fund.
 function renderTable(frame) {
   rrRows.replaceChildren();
   for (const r of res.finished) {
@@ -430,8 +405,6 @@ EXAMPLES.forEach((example) => {
   });
   examplesBox.append(chip);
 });
-
-/* ===================================================================== */
 
 setupTabs();
 showCode("push");

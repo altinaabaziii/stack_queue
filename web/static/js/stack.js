@@ -1,14 +1,3 @@
-// Faqja e Stack-ut: operacionet interaktive dhe kontrolli i kllapave.
-// Përgjegjëse: Altina Abazi
-//
-// Asnjë logjikë e Stack-ut nuk është këtu: çdo veprim i dërgohet serverit
-// Python (web/stack_api.py), dhe ky skedar vetëm e vizaton rezultatin.
-
-/* =====================================================================
-   1. OPERACIONET E STACK-UT
-   ===================================================================== */
-
-// Kodi i vërtetë nga structures/stack.py, që shfaqet pas çdo thirrjeje.
 const CODE = {
   push: {
     code: `def push(self, value):
@@ -19,7 +8,7 @@ const CODE = {
   pop: {
     code: `def pop(self):
     if self.is_empty():
-        raise EmptyStackError("pop nga Stack i zbrazët")
+        raise EmptyStackError("Stack-u është bosh")
     node = self._top
     self._top = node.next
     self._size -= 1
@@ -29,7 +18,7 @@ const CODE = {
   peek: {
     code: `def peek(self):
     if self.is_empty():
-        raise EmptyStackError("peek në Stack të zbrazët")
+        raise EmptyStackError("Stack-u është bosh")
     return self._top.value`,
     note: "Vetëm lexon vlerën në majë; Stack-u nuk ndryshon.",
   },
@@ -73,7 +62,6 @@ function renderStack(items, effect) {
   renderLinked(items);
 }
 
-// top → [C|•] → [B|•] → [A|•] → None
 function renderLinked(items) {
   linked.replaceChildren(el("span", "ptr", "_top"), el("span", "arrow", "→"));
   items.forEach((value) => {
@@ -98,7 +86,6 @@ function addLog(call, result, isError) {
   while (logList.children.length > 40) logList.lastChild.remove();
 }
 
-// Animacioni i pop: maja fluturon jashtë, pastaj rivizatohet Stack-u.
 function animatePop() {
   const top = stackCol.querySelector(".cell.top");
   if (!top) return Promise.resolve();
@@ -155,10 +142,6 @@ document.getElementById("btn-fill").addEventListener("click", async () => {
   }
 });
 
-/* =====================================================================
-   2. KONTROLLI I KLLAPAVE
-   ===================================================================== */
-
 const OPENING = "([{";
 const CLOSING = ")]}";
 const EXAMPLES = ["{[()]}", "([)]", "(()", "a)", "f(x[0], {y: (1+2)})", "if (x > 0 { print(x) }"];
@@ -179,7 +162,6 @@ let timeline = [];
 let current = 0;
 let timer = null;
 
-// Nga hapat e serverit ndërtojmë një "film": fillimi, çdo push/pop, fundi.
 function buildTimeline(res) {
   const steps = [{ kind: "start", index: -1, stack: [] }];
   let prevStack = [];
@@ -227,7 +209,6 @@ function renderStep() {
   const step = timeline[current];
   const readUpTo = step.kind === "end" ? text.length : step.index;
 
-  // Çiftet e mbyllura saktë deri në këtë hap marrin të njëjtën ngjyrë.
   const pairOf = {};
   let pairCount = 0;
   for (let k = 1; k <= current; k++) {
@@ -330,8 +311,6 @@ EXAMPLES.forEach((example) => {
   });
   examplesBox.append(chip);
 });
-
-/* ===================================================================== */
 
 setupTabs();
 showCode("push");

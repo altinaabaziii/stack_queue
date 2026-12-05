@@ -1,130 +1,148 @@
-"""Serveri web për demonstrimet (vetëm me librarinë standarde të Python-it).
+"""Serveri web. Ekzekutimi: python -m web.server"""
 
-Pjesë e përbashkët (Altina & Blenda).
-
-Serveri bën dy gjëra:
-  1. shërben faqet nga dosja web/static (HTML, CSS, JavaScript);
-  2. pranon kërkesa /api/... dhe i ekzekuton në klasat tona Python
-     (Stack, Queue), që faqja të tregojë sjelljen e kodit të vërtetë.
-
-Secili modul API (p.sh. web/stack_api.py) ka një fjalor ROUTES:
-    {("POST", "/api/stack/push"): funksioni, ...}
-Funksioni merr trupin JSON të kërkesës dhe kthen (status_http, të_dhëna).
-
-Ekzekutimi: python -m web.server   (pastaj hap http://localhost:8000)
-"""
-
-import argparse
 import json
 import webbrowser
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
 
-from web import stack_api
-from web import queue_api
+from demos.bracket_matching import check_brackets
+from demos.task_scheduler import round_robin
+from structures.queue import EmptyQueueError, Queue
+from structures.stack import EmptyStackError, Stack
 
-# Blenda: këtu shto `from web import queue_api` dhe më poshtë `ROUTES.update(queue_api.ROUTES)`.
-
-STATIC_DIR = (Path(__file__).parent / "static").resolve()
-
-ROUTES = {}
-ROUTES.update(stack_api.ROUTES)
-ROUTES.update(queue_api.ROUTES)
-
-CONTENT_TYPES = {
-    ".html": "text/html; charset=utf-8",
-    ".css": "text/css; charset=utf-8",
-    ".js": "text/javascript; charset=utf-8",
-    ".svg": "image/svg+xml",
-    ".png": "image/png",
-    ".ico": "image/x-icon",
+STATIC = Path(__file__).parent / "static"
+PAGES = {
+    "/": "stack.html",
+    "/stack.html": "stack.html",
+    "/queue.html": "queue.html",
+    "/css/style.css": "css/style.css",
+    "/js/api.js": "js/api.js",
+    "/js/stack.js": "js/stack.js",
+    "/js/queue.js": "js/queue.js",
 }
+TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
 
-MAX_BODY = 10_000  # bajt; kërkesat e demove janë shumë më të vogla
+structures = {"stack": Stack(), "queue": Queue()}
+
+
+def use(name, op, data):
+    """Thërret push/pop/peek/is_empty/clear te Stack-u ose Queue-ja."""
+    structure = structures[name]
+    result = None
+    error = None
+    try:
+        if op == "push":
+            value = str(data.get("value", "")).strip()
+            if not value or len(value) > 10:
+                raise ValueError("Vlera duhet të ketë 1 deri 10 karaktere.")
+            structure.push(value)
+        elif op == "pop":
+            result = structure.pop()
+        elif op == "peek":
+            result = structure.peek()
+        elif op == "is_empty":
+            result = structure.is_empty()
+        elif op == "clear":
+            structure = structures[name] = type(structure)()
+    except (EmptyStackError, EmptyQueueError) as e:
+        error = e
+    return {
+        "ok": error is None,
+        "result": result,
+        "error": str(error) if error else None,
+        "error_type": type(error).__name__ if error else None,
+        "items": list(structure),
+    }
+
+
+def brackets(data):
+    balanced, position, message, steps = check_brackets(str(data.get("text", ""))[:120])
+    return {
+        "balanced": balanced,
+        "position": position,
+        "message": message,
+        "steps": [{"index": i, "char": ch, "action": action, "stack": stack}
+                  for i, ch, action, stack in steps],
+    }
+
+
+def scheduler(data):
+    tasks = data.get("tasks")
+    quantum = data.get("quantum")
+    if not isinstance(tasks, list) or not 1 <= len(tasks) <= 6:
+        raise ValueError("Shkruaj 1 deri 6 detyra.")
+    for task in tasks:
+        if not (isinstance(task, list) and len(task) == 2 and isinstance(task[1], int)):
+            raise ValueError("Shkruaj detyrat si: A 5, B 3, C 1")
+    if sum(burst for _, burst in tasks) > 100:
+        raise ValueError("Koha totale e detyrave mund të jetë së shumti 100.")
+    if not isinstance(quantum, int):
+        raise ValueError("Quantum duhet të jetë numër i plotë.")
+
+    steps, finished = round_robin(tasks, quantum)
+    return {
+        "quantum": quantum,
+        "tasks": tasks,
+        "steps": [{"start": start, "end": end, "task": name, "remaining": left,
+                   "done": left == 0, "queue": queue}
+                  for start, end, name, left, queue in steps],
+        "finished": [{"name": name, "burst": burst, "finish": end, "waiting": waiting}
+                     for name, burst, end, waiting in finished],
+        "average_waiting": sum(f[3] for f in finished) / len(finished),
+    }
 
 
 class Handler(BaseHTTPRequestHandler):
-
     def do_GET(self):
-        self._dispatch("GET")
+        if self.path in ("/api/stack", "/api/queue"):
+            self.send_json(200, use(self.path[5:], "state", {}))
+            return
+        name = PAGES.get(self.path)
+        if name is None:
+            self.send(404, "text/plain", "Nuk u gjet".encode())
+            return
+        file = STATIC / name
+        self.send(200, TYPES[file.suffix], file.read_bytes())
 
     def do_POST(self):
-        self._dispatch("POST")
-
-    def _dispatch(self, method):
-        path = urlparse(self.path).path
-        handler = ROUTES.get((method, path))
-        if handler is not None:
-            body = self._read_json() if method == "POST" else {}
-            if body is None:
-                self._send_json(400, {"error": "Kërkesa nuk është JSON i vlefshëm."})
-                return
-            status, data = handler(body)
-            self._send_json(status, data)
-        elif method == "GET":
-            self._send_static(path)
-        else:
-            self._send_json(404, {"error": "Adresa nuk u gjet."})
-
-    def _read_json(self):
-        length = int(self.headers.get("Content-Length") or 0)
-        if length == 0:
-            return {}
-        if length > MAX_BODY:
-            return None
         try:
-            data = json.loads(self.rfile.read(length).decode("utf-8"))
-        except (json.JSONDecodeError, UnicodeDecodeError):
-            return None
-        return data if isinstance(data, dict) else None
+            length = int(self.headers.get("Content-Length", 0))
+            data = json.loads(self.rfile.read(length) or "{}")
+            parts = self.path.split("/")  # p.sh. ["", "api", "stack", "push"]
+            if self.path == "/api/brackets":
+                answer = brackets(data)
+            elif self.path == "/api/scheduler":
+                answer = scheduler(data)
+            elif len(parts) == 4 and parts[2] in structures:
+                answer = use(parts[2], parts[3], data)
+            else:
+                self.send_json(404, {"error": "Nuk u gjet"})
+                return
+            self.send_json(200, answer)
+        except ValueError as e:
+            self.send_json(400, {"error": str(e)})
 
-    def _send_json(self, status, data):
-        payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    def send_json(self, status, data):
+        self.send(status, "application/json", json.dumps(data, ensure_ascii=False).encode())
+
+    def send(self, status, content_type, body):
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(payload)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Type", content_type + "; charset=utf-8")
         self.end_headers()
-        self.wfile.write(payload)
+        self.wfile.write(body)
 
-    def _send_static(self, path):
-        if path.endswith("/"):
-            path += "index.html"
-        file = (STATIC_DIR / path.lstrip("/")).resolve()
-        # mos lejo dalje jashtë dosjes static (p.sh. /../structures/stack.py)
-        if not file.is_relative_to(STATIC_DIR) or not file.is_file():
-            self._send_json(404, {"error": "Faqja nuk u gjet."})
-            return
-        payload = file.read_bytes()
-        self.send_response(200)
-        self.send_header("Content-Type", CONTENT_TYPES.get(file.suffix, "application/octet-stream"))
-        self.send_header("Content-Length", str(len(payload)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(payload)
-
-    def log_message(self, format, *args):
-        pass  # mos e mbush terminalin me çdo kërkesë
+    def log_message(self, *args):
+        pass
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Serveri i demove Stack & Queue")
-    parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--no-browser", action="store_true", help="mos e hap shfletuesin")
-    args = parser.parse_args()
-
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    url = f"http://localhost:{args.port}"
-    print(f"Serveri po punon në {url}  (Ctrl+C për ta ndalur)")
-    if not args.no_browser:
-        webbrowser.open(url)
+    server = HTTPServer(("127.0.0.1", 8000), Handler)
+    print("http://localhost:8000  (Ctrl+C për ta ndalur)")
+    webbrowser.open("http://localhost:8000")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nServeri u ndal.")
-    finally:
-        server.server_close()
+        pass
 
 
 if __name__ == "__main__":
