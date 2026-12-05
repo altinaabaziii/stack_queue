@@ -1,4 +1,4 @@
-"""Kontrolli i kllapave me Stack. Autore: Altina Abazi"""
+"""Kontrolli i kllapave me Stack."""
 
 from structures.stack import Stack
 
@@ -9,7 +9,7 @@ CLOSING = ")]}"
 def check_brackets(text):
     """Kthen (balanced, position, message, steps).
 
-    Çdo kllapë hapëse futet në Stack; çdo mbyllëse duhet të përputhet me atë në majë.
+    Çdo kllapë hapëse futet në Stack; çdo mbyllëse duhet të përputhet me atë në top.
     """
     stack = Stack()
     steps = []
@@ -35,6 +35,7 @@ def check_brackets(text):
 
 
 def main():
+    """Lexon tekst nga terminali, thërret check_brackets dhe shfaq hapat."""
     print("Kontrolli i kllapave (Enter bosh për të dalë)")
     while True:
         text = input("> ")
