@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stack Demo</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Stack <span>&amp;</span> Queue</a>
+    <nav class="nav">
+      <a href="/stack.html" class="active">Stack</a>
+      <a href="/queue.html">Queue</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <h1>Stack: LIFO</h1>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="panel-ops" role="tab" aria-selected="true">1. Operacionet e Stack-ut</button>
+      <button class="tab" data-tab="panel-brackets" role="tab" aria-selected="false">2. Kontrolli i kllapave</button>
+    </div>
+
+    <!-- ================= 1. Operacionet ================= -->
+    <section id="panel-ops" class="panel">
+      <div class="grid grid-ops">
+        <div class="stack-gap">
+          <div class="card">
+            <h2>Veprimet</h2>
+            <form id="push-form" class="row">
+              <input id="push-value" type="text" maxlength="10" placeholder="Vlera, p.sh. A" autocomplete="off">
+              <button class="btn primary" type="submit">push</button>
+            </form>
+            <p id="push-error" class="form-error"></p>
+            <div class="row">
+              <button class="btn" data-op="pop">pop()</button>
+              <button class="btn" data-op="peek">peek()</button>
+              <button class="btn" data-op="is_empty">is_empty()</button>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn ghost" id="btn-fill">Mbush me A, B, C</button>
+              <button class="btn ghost" id="btn-clear">Pastro</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Ditari i thirrjeve</h3>
+            <ul id="log" class="log"></ul>
+            <p id="log-empty" class="hint">Ende asnjë thirrje. Provo <code>push</code>.</p>
+          </div>
+        </div>
+
+        <div class="stack-gap">
+          <div class="card">
+            <h2>Si duket Stack-u</h2>
+            <div class="viz">
+              <div id="stack-col" class="stack-col"></div>
+              <div class="stats">
+                <span class="badge">len(s) = <b id="stat-size">0</b></span>
+                <span class="badge">is_empty() = <b id="stat-empty">True</b></span>
+              </div>
+            </div>
+            <h3>Në memorie: listë e lidhur</h3>
+            <div id="linked" class="linked"></div>
+          </div>
+
+          <div class="card">
+            <h3 id="code-title">Kodi i metodës</h3>
+            <pre id="code" class="code"></pre>
+            <p id="code-note" class="code-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. Kllapat ================= -->
+    <section id="panel-brackets" class="panel" hidden>
+      <div class="card">
+        <h2>Kontrolli i kllapave me Stack</h2>
+        <form id="br-form" class="row">
+          <input id="br-text" type="text" maxlength="120" placeholder="Shkruaj tekst me kllapa, p.sh. {[()]}" autocomplete="off">
+          <button class="btn primary" type="submit">Kontrollo</button>
+        </form>
+        <p id="br-error" class="form-error"></p>
+        <div class="chips" id="br-examples"></div>
+      </div>
+
+      <div id="br-result" class="grid grid-ops" style="margin-top:20px" hidden>
+        <div class="card">
+          <h3>Stack-u në këtë hap</h3>
+          <div class="viz" style="min-height:220px">
+            <div id="br-stack" class="stack-col"></div>
+          </div>
+        </div>
+
+        <div class="card stack-gap">
+          <h3>Teksti</h3>
+          <div id="br-chars" class="chars"></div>
+          <div class="legend">
+            <span class="l-cur">karakteri aktual</span>
+            <span class="l-pair">çift i mbyllur saktë</span>
+            <span class="l-err">gabimi</span>
+          </div>
+          <div id="br-explain" class="explain"></div>
+          <div class="row">
+            <button class="btn" id="br-first" title="Fillimi">⏮</button>
+            <button class="btn" id="br-prev" title="Hapi i mëparshëm">◀ Prapa</button>
+            <button class="btn primary" id="br-play">▶ Luaj</button>
+            <button class="btn" id="br-next" title="Hapi tjetër">Para ▶</button>
+            <button class="btn" id="br-last" title="Fundi">⏭</button>
+            <select id="br-speed" aria-label="Shpejtësia">
+              <option value="1400">Ngadalë</option>
+              <option value="800" selected>Normal</option>
+              <option value="350">Shpejt</option>
+            </select>
+          </div>
+          <div id="br-progress" class="progress"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/stack.js"></script>
+</body>
+</html>
