@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stack &amp; Queue</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Stack <span>&amp;</span> Queue</a>
+    <nav class="nav">
+      <a href="/" class="active">Ballina</a>
+      <a href="/stack.html">Stack</a>
+      <a href="/queue.html">Queue</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <h1>Stack &amp; Queue from Scratch</h1>
+      <p>Klasat <code>Stack</code> dhe <code>Queue</code> të implementuara në Python pa koleksione të gatshme,
+        me listë të lidhur. Çdo veprim në këto faqe ekzekutohet nga kodi ynë Python në server.</p>
+      <div class="badges">
+        <span class="badge">Lënda: <b>Data Structures &amp; Algorithms</b></span>
+        <span class="badge">Autoret: <b>Altina Abazi, Blenda Abazi</b></span>
+      </div>
+    </section>
+
+    <section class="grid grid-2 home-cards">
+      <a class="card home-card" href="/stack.html">
+        <span class="tag">LIFO · LAST IN, FIRST OUT</span>
+        <h2>Stack</h2>
+        <p>I fundit që hyn, del i pari. Demo: kontrolli i kllapave <code>( ) [ ] { }</code>.</p>
+        <div class="mini-diagram">top → [C] → [B] → [A] → None</div>
+        <span class="btn primary" style="align-self:flex-start">Hap demon e Stack-ut</span>
+      </a>
+
+      <a class="card home-card" id="queue-card" href="/queue.html">
+        <span class="tag">FIFO · FIRST IN, FIRST OUT</span>
+        <h2>Queue</h2>
+        <p>I pari që hyn, del i pari. Demo: planifikimi i detyrave me Round-Robin.</p>
+        <div class="mini-diagram">head → [A] → [B] → [C] ← tail</div>
+        <span class="btn primary" style="align-self:flex-start">Hap demon e Queue-së</span>
+      </a>
+    </section>
+
+    <p class="footer">Serveri: <code>python -m web.server</code></p>
+  </main>
+</body>
+</html>

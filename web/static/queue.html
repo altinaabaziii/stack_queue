@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Queue Demo</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Stack <span>&amp;</span> Queue</a>
+    <nav class="nav">
+      <a href="/">Ballina</a>
+      <a href="/stack.html">Stack</a>
+      <a href="/queue.html" class="active">Queue</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <h1>Queue: FIFO</h1>
+      <p>Elementi i parë që shtohet me <code>push</code> është i pari që del me <code>pop</code>.
+        Queue-ja jonë ruan elementet në nyje (<code>Node</code>) të lidhura, me dy tregues:
+        <code>_head</code> (nga del) dhe <code>_tail</code> (ku hyn).</p>
+      <div class="badges">
+        <span class="badge"><b>push</b> O(1)</span>
+        <span class="badge"><b>pop</b> O(1)</span>
+        <span class="badge"><b>peek</b> O(1)</span>
+        <span class="badge"><b>is_empty</b> O(1)</span>
+        <span class="badge"><b>__iter__</b> O(n)</span>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="panel-ops" role="tab" aria-selected="true">1. Operacionet e Queue-së</button>
+      <button class="tab" data-tab="panel-rr" role="tab" aria-selected="false">2. Planifikimi Round-Robin</button>
+    </div>
+
+    <!-- ================= 1. Operacionet ================= -->
+    <section id="panel-ops" class="panel">
+      <div class="grid grid-ops">
+        <div class="stack-gap">
+          <div class="card">
+            <h2>Veprimet</h2>
+            <p class="sub">Çdo buton thërret metodën përkatëse të klasës Python <code>Queue</code>.</p>
+            <form id="push-form" class="row">
+              <input id="push-value" type="text" maxlength="10" placeholder="Vlera, p.sh. A" autocomplete="off">
+              <button class="btn primary" type="submit">push</button>
+            </form>
+            <p id="push-error" class="form-error"></p>
+            <div class="row">
+              <button class="btn" data-op="pop">pop()</button>
+              <button class="btn" data-op="peek">peek()</button>
+              <button class="btn" data-op="is_empty">is_empty()</button>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn ghost" id="btn-fill">Mbush me A, B, C</button>
+              <button class="btn ghost" id="btn-clear">Pastro</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Ditari i thirrjeve</h3>
+            <ul id="log" class="log"></ul>
+            <p id="log-empty" class="hint">Ende asnjë thirrje. Provo <code>push</code>.</p>
+          </div>
+        </div>
+
+        <div class="stack-gap">
+          <div class="card">
+            <h2>Si duket Queue-ja</h2>
+            <div class="q-viz">
+              <div class="q-ends">
+                <span>← <b>pop</b> del nga head</span>
+                <span><b>push</b> hyn te tail ←</span>
+              </div>
+              <div id="queue-row" class="q-row"></div>
+              <div class="stats">
+                <span class="badge">len(q) = <b id="stat-size">0</b></span>
+                <span class="badge">is_empty() = <b id="stat-empty">True</b></span>
+              </div>
+            </div>
+            <h3>Në memorie: listë e lidhur</h3>
+            <div id="linked" class="linked"></div>
+            <p class="hint">Çdo nyje mban <code>value</code> dhe <code>next</code>. <code>push</code> ndryshon vetëm
+              <code>_tail</code>, <code>pop</code> vetëm <code>_head</code>, prandaj të dyja janë O(1).
+              Pa <code>_tail</code>, push do të duhej ta kalonte gjithë listën: O(n).</p>
+          </div>
+
+          <div class="card">
+            <h3 id="code-title">Kodi i metodës</h3>
+            <pre id="code" class="code"></pre>
+            <p id="code-note" class="code-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. Round-Robin ================= -->
+    <section id="panel-rr" class="panel" hidden>
+      <div class="card">
+        <h2>Planifikimi Round-Robin me Queue</h2>
+        <p class="sub">Kështu e ndan sistemi operativ CPU-në: çdo detyrë merr me radhë një copë kohe (<b>quantum</b>).
+          Detyra merret nga head me <code>pop</code>; nëse s'mbaron, kthehet te tail me <code>push</code>.
+          Kush ka pritur më gjatë shërbehet i pari (FIFO), prandaj asnjë detyrë nuk mbetet pa CPU.</p>
+        <form id="rr-form" class="row">
+          <input id="rr-tasks" type="text" maxlength="80" placeholder="Detyrat, p.sh. A 5, B 3, C 1" autocomplete="off">
+          <label class="q-label" for="rr-quantum">quantum</label>
+          <input id="rr-quantum" class="q-num" type="number" min="1" max="10" value="2">
+          <button class="btn primary" type="submit">Planifiko</button>
+        </form>
+        <p id="rr-error" class="form-error"></p>
+        <div class="chips" id="rr-examples"></div>
+      </div>
+
+      <div id="rr-result" hidden>
+        <div class="grid grid-2" style="margin-top:20px">
+          <div class="card stack-gap">
+            <h3>CPU dhe Queue-ja në këtë hap</h3>
+            <div class="rr-top">
+              <div class="cpu">
+                <span class="cpu-label">CPU</span>
+                <div id="rr-cpu" class="cpu-task"></div>
+              </div>
+              <div class="clock">koha<b id="rr-clock">0</b></div>
+            </div>
+            <div class="q-ends">
+              <span>← head</span>
+              <span>tail ←</span>
+            </div>
+            <div id="rr-queue" class="q-row small"></div>
+            <p class="hint">Numri në kllapa është koha që i ka mbetur detyrës.</p>
+          </div>
+
+          <div class="card stack-gap">
+            <h3>Hap pas hapi</h3>
+            <div id="rr-explain" class="explain"></div>
+            <div class="row">
+              <button class="btn" id="rr-first" title="Fillimi">⏮</button>
+              <button class="btn" id="rr-prev" title="Hapi i mëparshëm">◀ Prapa</button>
+              <button class="btn primary" id="rr-play">▶ Luaj</button>
+              <button class="btn" id="rr-next" title="Hapi tjetër">Para ▶</button>
+              <button class="btn" id="rr-last" title="Fundi">⏭</button>
+              <select id="rr-speed" aria-label="Shpejtësia">
+                <option value="1800">Ngadalë</option>
+                <option value="1100" selected>Normal</option>
+                <option value="500">Shpejt</option>
+              </select>
+            </div>
+            <div id="rr-progress" class="progress"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+          <h3>Diagrami Gantt</h3>
+          <p class="sub">Çdo shirit është një quantum: kur ka punuar secila detyrë në CPU.</p>
+          <div id="rr-gantt" class="gantt"></div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+          <h3>Rezultati</h3>
+          <p class="sub">Të gjitha detyrat vijnë në kohën 0, prandaj <b>priti = mbaroi − koha</b>.</p>
+          <table class="rr-table">
+            <thead><tr><th>Detyra</th><th>Koha</th><th>Mbaroi</th><th>Priti</th></tr></thead>
+            <tbody id="rr-rows"></tbody>
+            <tfoot><tr><td colspan="3">Pritja mesatare</td><td id="rr-avg">…</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer">Kodi: <code>structures/queue.py</code> · <code>demos/task_scheduler.py</code> · Blenda Abazi</p>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/queue.js"></script>
+</body>
+</html>
