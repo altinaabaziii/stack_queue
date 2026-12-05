@@ -56,6 +56,7 @@ def use(name, op, data):
 
 
 def brackets(data):
+    """Thërret check_brackets dhe i kthen hapat faqes."""
     balanced, position, message, steps = check_brackets(str(data.get("text", ""))[:120])
     return {
         "balanced": balanced,
@@ -67,6 +68,7 @@ def brackets(data):
 
 
 def scheduler(data):
+    """Kontrollon detyrat, thërret round_robin dhe i kthen hapat faqes."""
     tasks = data.get("tasks")
     quantum = data.get("quantum")
     if not isinstance(tasks, list) or not 1 <= len(tasks) <= 6:
@@ -94,6 +96,7 @@ def scheduler(data):
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        """Kthen gjendjen e Stack-ut/Queue-së ose një faqe (HTML, CSS, JS)."""
         if self.path in ("/api/stack", "/api/queue"):
             self.send_json(200, use(self.path[5:], "state", {}))
             return
@@ -105,6 +108,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send(200, TYPES[file.suffix], file.read_bytes())
 
     def do_POST(self):
+        """Lexon kërkesën JSON dhe thërret use, brackets ose scheduler."""
         try:
             length = int(self.headers.get("Content-Length", 0))
             data = json.loads(self.rfile.read(length) or "{}")
@@ -123,19 +127,22 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400, {"error": str(e)})
 
     def send_json(self, status, data):
+        """Kthen përgjigjen si JSON."""
         self.send(status, "application/json", json.dumps(data, ensure_ascii=False).encode())
 
     def send(self, status, content_type, body):
+        """Dërgon statusin, llojin e përmbajtjes dhe trupin e përgjigjes."""
         self.send_response(status)
         self.send_header("Content-Type", content_type + "; charset=utf-8")
         self.end_headers()
         self.wfile.write(body)
 
     def log_message(self, *args):
-        pass
+        """Mos shkruaj çdo kërkesë në terminal."""
 
 
 def main():
+    """Ndez serverin në portin 8000 dhe hap shfletuesin."""
     server = HTTPServer(("127.0.0.1", 8000), Handler)
     print("http://localhost:8000  (Ctrl+C për ta ndalur)")
     webbrowser.open("http://localhost:8000")

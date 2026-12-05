@@ -1,4 +1,4 @@
-"""Planifikimi Round-Robin me Queue. Autore: Blenda Abazi"""
+"""Planifikimi Round-Robin me Queue."""
 
 from structures.queue import Queue
 
@@ -50,6 +50,7 @@ def parse_tasks(text):
 
 
 def main():
+    """Lexon detyrat dhe quantum-in, thërret round_robin dhe shfaq rezultatin."""
     print("Round-Robin (Enter bosh për të dalë)")
     while True:
         text = input("Detyrat, p.sh. A 5, B 3, C 1: ")

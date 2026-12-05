@@ -2,6 +2,7 @@ from demos import bracket_matching, task_scheduler
 
 
 def main():
+    """Menyja në terminal: thërret demon e kllapave ose të Round-Robin."""
     while True:
         print("\n1. Kontrolli i kllapave (Stack)")
         print("2. Round-Robin (Queue)")

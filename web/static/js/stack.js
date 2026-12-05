@@ -3,7 +3,7 @@ const CODE = {
     code: `def push(self, value):
     self._top = Node(value, self._top)
     self._size += 1`,
-    note: "Krijohet nyje e re që tregon te maja e vjetër, dhe bëhet maja e re. Asnjë element tjetër nuk lëviz: O(1).",
+    note: "Krijohet nyje e re që tregon te top-i i vjetër, dhe bëhet top-i i ri. Asnjë element tjetër nuk lëviz: O(1).",
   },
   pop: {
     code: `def pop(self):
@@ -13,19 +13,19 @@ const CODE = {
     self._top = node.next
     self._size -= 1
     return node.value`,
-    note: "Maja e re bëhet nyja e radhës (node.next), dhe kthehet vlera e majës së vjetër. Nëse Stack-u është bosh, ngrihet EmptyStackError.",
+    note: "Top-i i ri bëhet nyja e radhës (node.next), dhe kthehet vlera e top-it të vjetër. Nëse Stack-u është bosh, ngrihet EmptyStackError.",
   },
   peek: {
     code: `def peek(self):
     if self.is_empty():
         raise EmptyStackError("Stack-u është bosh")
     return self._top.value`,
-    note: "Vetëm lexon vlerën në majë; Stack-u nuk ndryshon.",
+    note: "Vetëm lexon vlerën në top; Stack-u nuk ndryshon.",
   },
   is_empty: {
     code: `def is_empty(self):
     return self._top is None`,
-    note: "Stack-u është bosh kur nuk ka nyje në majë.",
+    note: "Stack-u është bosh kur nuk ka nyje në top.",
   },
   clear: {
     code: `s = Stack()   # Stack i ri, bosh`,
@@ -168,7 +168,7 @@ function buildTimeline(res) {
   for (const s of res.steps) {
     const step = { kind: s.action, index: s.index, char: s.char, stack: s.stack };
     if (s.action === "pop") {
-      step.popped = prevStack[0]; // maja para pop-it: [kllapa, pozicioni]
+      step.popped = prevStack[0]; // top-i para pop-it: [kllapa, pozicioni]
       step.expected = CLOSING[OPENING.indexOf(step.popped[0])];
       step.match = s.char === step.expected;
     }
