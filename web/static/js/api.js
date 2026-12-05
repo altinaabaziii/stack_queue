@@ -1,6 +1,3 @@
-// Funksione ndihmëse të përbashkëta (Altina & Blenda).
-
-// Dërgon kërkesë te serveri Python dhe kthen përgjigjen JSON.
 async function api(method, path, body) {
   const options = { method, headers: {} };
   if (body !== undefined) {
@@ -18,7 +15,6 @@ async function api(method, path, body) {
   return data;
 }
 
-// Krijon një element HTML; teksti vendoset me textContent (pa rrezik HTML injection).
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -26,7 +22,6 @@ function el(tag, className, text) {
   return node;
 }
 
-// Shfaq një vlerë si në Python: stringjet me thonjëza, True/False, None.
 function pyRepr(value) {
   if (value === null || value === undefined) return "None";
   if (value === true) return "True";
@@ -36,7 +31,6 @@ function pyRepr(value) {
   return String(value);
 }
 
-// Tabs: butonat .tab[data-tab] shfaqin panelin me id përkatëse.
 function setupTabs() {
   const tabs = document.querySelectorAll(".tab");
   tabs.forEach((tab) => {

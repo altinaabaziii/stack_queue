@@ -10,7 +10,6 @@
   <header class="topbar">
     <a class="brand" href="/">Stack <span>&amp;</span> Queue</a>
     <nav class="nav">
-      <a href="/">Ballina</a>
       <a href="/stack.html" class="active">Stack</a>
       <a href="/queue.html">Queue</a>
     </nav>
@@ -19,15 +18,6 @@
   <main class="page">
     <section class="hero">
       <h1>Stack: LIFO</h1>
-      <p>Elementi i fundit që shtohet me <code>push</code> është i pari që del me <code>pop</code>.
-        Stack-u ynë ruan elementet në nyje (<code>Node</code>) të lidhura, ku <code>_top</code> tregon nyjen në majë.</p>
-      <div class="badges">
-        <span class="badge"><b>push</b> O(1)</span>
-        <span class="badge"><b>pop</b> O(1)</span>
-        <span class="badge"><b>peek</b> O(1)</span>
-        <span class="badge"><b>is_empty</b> O(1)</span>
-        <span class="badge"><b>__iter__</b> O(n)</span>
-      </div>
     </section>
 
     <div class="tabs" role="tablist">
@@ -41,7 +31,6 @@
         <div class="stack-gap">
           <div class="card">
             <h2>Veprimet</h2>
-            <p class="sub">Çdo buton thërret metodën përkatëse të klasës Python <code>Stack</code>.</p>
             <form id="push-form" class="row">
               <input id="push-value" type="text" maxlength="10" placeholder="Vlera, p.sh. A" autocomplete="off">
               <button class="btn primary" type="submit">push</button>
@@ -77,8 +66,6 @@
             </div>
             <h3>Në memorie: listë e lidhur</h3>
             <div id="linked" class="linked"></div>
-            <p class="hint">Çdo nyje mban <code>value</code> dhe <code>next</code>. <code>push</code> dhe <code>pop</code> ndryshojnë vetëm
-              <code>_top</code>, prandaj janë O(1), pavarësisht sa elemente ka.</p>
           </div>
 
           <div class="card">
@@ -94,8 +81,6 @@
     <section id="panel-brackets" class="panel" hidden>
       <div class="card">
         <h2>Kontrolli i kllapave me Stack</h2>
-        <p class="sub">Kllapa që hapet e fundit duhet të mbyllet e para, që është rregulli LIFO.
-          Prandaj çdo kllapë hapëse futet në Stack, dhe çdo mbyllëse krahasohet me atë në majë.</p>
         <form id="br-form" class="row">
           <input id="br-text" type="text" maxlength="120" placeholder="Shkruaj tekst me kllapa, p.sh. {[()]}" autocomplete="off">
           <button class="btn primary" type="submit">Kontrollo</button>
@@ -110,7 +95,6 @@
           <div class="viz" style="min-height:220px">
             <div id="br-stack" class="stack-col"></div>
           </div>
-          <p class="hint">Çdo element është çift <code>(kllapa, pozicioni)</code>, që të dimë ku ishte kllapa nëse s'mbyllet.</p>
         </div>
 
         <div class="card stack-gap">
@@ -138,8 +122,6 @@
         </div>
       </div>
     </section>
-
-    <p class="footer">Kodi: <code>structures/stack.py</code> · <code>demos/bracket_matching.py</code> · Altina Abazi</p>
   </main>
 
   <script src="/js/api.js"></script>
